@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Box Alarm: TestFlight Beta</title>
-  <meta name="description" content="Box Alarm, a free study app for DC Fire and EMS members, is in private TestFlight beta. It teaches your first-due run by run. Backstep Lessons is coming soon.">
+  <meta name="description" content="Box Alarm, a free study app for DC Fire and EMS members, is in private TestFlight beta. It teaches your first-due run by run. Backstep Lessons turns department manuals into short visual lessons. Both are in private TestFlight beta.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f5b14c'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial' font-weight='800' font-size='28' text-anchor='middle' fill='%233a2606'%3EBA%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,7 +14,7 @@
     <p class="scan"><b>Scan to join.</b> Show this code to sign someone else up.</p>
     <p class="url">dogbutt9.github.io/toneout/boxalarm</p>
     <h1>Join the beta</h1>
-    <p class="lede">Box Alarm is a free study app for DC Fire and EMS members, in private beta on TestFlight. Backstep Lessons is coming soon.</p>
+    <p class="lede">Box Alarm is a free study app for DC Fire and EMS members, in private beta on TestFlight. Backstep Lessons, which turns department manuals into short visual lessons, is in private beta too.</p>
     <a class="badge" href="#join">Sign up</a>
   </header>
 
@@ -32,15 +32,15 @@
     <article class="app">
       <div class="mark bl" aria-hidden="true">BL</div>
       <div>
-        <h2>Backstep Lessons <span class="new">Coming soon</span></h2>
+        <h2>Backstep Lessons</h2>
         <p>Department manuals turned into short visual lessons: one sentence a screen, a picture beside it, and the manual page behind every fact.</p>
         <p class="small">SOGs · SCBA · Water · Bulletins · Rescue · Haz mat · Metro</p>
-        <p class="small">iPhone and iPad. Beta sign-ups open soon.</p>
+        <p class="small">iPhone and iPad. Now in private beta on TestFlight.</p>
       </div>
     </article>
 
     <section id="join">
-      <h2>Sign up for Box Alarm</h2>
+      <h2>Sign up</h2>
       <form class="card signup" id="signup" novalidate>
         <label for="su-name">Name</label>
         <input id="su-name" name="name" autocomplete="name" placeholder="e.g. FF Jane Smith" required>
@@ -49,9 +49,12 @@
         <label for="su-email">Personal email for your Apple Account</label>
         <input id="su-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="the email you use for the App Store" required>
         <p class="hint">TestFlight sends the invitation to this address, so use the email you sign in to the App Store with. Please don't use a department email.</p>
+        <label>Which beta?</label>
+        <label class="pick"><input type="checkbox" id="su-beta-box" checked> Box Alarm</label>
+        <label class="pick"><input type="checkbox" id="su-beta-backstep"> Backstep Lessons</label>
         <p class="error" id="su-error" role="alert" hidden></p>
         <a class="send" id="su-send" href="mailto:61.baroque.finial@icloud.com">Send my sign-up</a>
-        <p class="hint">This opens your email app with everything filled in. Tap <b>Send</b> to finish. Your details go only to Anthony and are used only for the TestFlight invitation. <a href="https://dogbutt9.github.io/boxalarm/privacy.html">Box Alarm privacy policy</a>.</p>
+        <p class="hint">This opens your email app with everything filled in. Tap <b>Send</b> to finish. Your details go only to Anthony and are used only for the TestFlight invitation. <a href="https://dogbutt9.github.io/boxalarm/privacy.html">Box Alarm privacy policy</a> · <a href="https://dogbutt9.github.io/backstep/privacy.html">Backstep Lessons privacy policy</a>.</p>
       </form>
       <div class="card signup-done" id="signup-done" hidden>
         <h3>Almost done: tap Send in your email app</h3>
@@ -74,18 +77,25 @@
     const send = document.getElementById('su-send');
     const field = id => document.getElementById(id);
     // A real link the person taps is what iPhone Safari reliably opens in Mail.
-    // The subject and body stay exactly as they always were,
-    // so the invite script on the Mac reads them the same way as before.
+    // A Box Alarm-only sign-up keeps the exact original subject and body.
+    // Picking Backstep Lessons names it in the subject and adds a "Betas:" line,
+    // so each sign-up is invited to the right app's TestFlight group.
     function draft() {
       const name = field('su-name').value.trim();
       const assignment = field('su-assignment').value.trim();
       const email = field('su-email').value.trim();
+      const wantBox = field('su-beta-box').checked;
+      const wantBack = field('su-beta-backstep').checked;
       let problem = '';
       if (!name) problem = 'Please enter your name.';
       else if (!assignment) problem = 'Please enter your assignment.';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problem = 'Please enter a valid email address.';
-      const body = `Box Alarm TestFlight sign-up\n\nName: ${name}\nAssignment: ${assignment}\nApple Account email: ${email}\n`;
-      send.href = `mailto:${to}?subject=${encodeURIComponent('Box Alarm TestFlight sign-up: ' + name)}&body=${encodeURIComponent(body)}`;
+      else if (!wantBox && !wantBack) problem = 'Please pick at least one beta.';
+      const apps = wantBox && wantBack ? 'Box Alarm + Backstep Lessons' : wantBack ? 'Backstep Lessons' : 'Box Alarm';
+      let body = `${apps} TestFlight sign-up\n\nName: ${name}\nAssignment: ${assignment}\nApple Account email: ${email}\n`;
+      if (wantBox && wantBack) body += 'Betas: Box Alarm, Backstep Lessons\n';
+      else if (wantBack) body += 'Betas: Backstep Lessons\n';
+      send.href = `mailto:${to}?subject=${encodeURIComponent(apps + ' TestFlight sign-up: ' + name)}&body=${encodeURIComponent(body)}`;
       return { problem, body };
     }
     form.addEventListener('input', () => { draft(); err.hidden = true; });

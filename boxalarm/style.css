@@ -72,6 +72,7 @@ section#join { padding-top: 12px; scroll-margin-top: 12px; }
 
 .signup { display: grid; gap: 8px; }
 .signup > label { font-weight: 600; font-size: 15px; margin-top: 8px; }
+.signup label.pick { font-weight: 500; margin-top: 0; display: flex; gap: 8px; align-items: center; }
 .signup input:not([type="checkbox"]) {
   font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
   background: var(--paper); color: var(--ink); width: 100%;
